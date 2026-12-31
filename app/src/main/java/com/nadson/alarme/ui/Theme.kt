@@ -44,6 +44,7 @@ data class Pal(
     val accentDeep: Int,
     val onAccent: Int,
     val green: Int,
+    val snooze: Int,
     val danger: Int,
     val tabBar: Int,
     val chip: Int
@@ -67,6 +68,7 @@ object Theme {
         accentDeep = 0xFF87A982.toInt(),
         onAccent = 0xFF16241A.toInt(),
         green = 0xFFA9C6A2.toInt(),
+        snooze = 0xFFD9B36C.toInt(),
         danger = 0xFFC47A72.toInt(),
         tabBar = 0xE62E3831.toInt(),
         chip = 0x993A4740.toInt()
@@ -88,6 +90,7 @@ object Theme {
         accentDeep = 0xFF3E5C44.toInt(),
         onAccent = 0xFFFFFFFF.toInt(),
         green = 0xFF4F7355.toInt(),
+        snooze = 0xFF9A6B1F.toInt(),
         danger = 0xFFB3554D.toInt(),
         tabBar = 0xF2FFFFFF.toInt(),
         chip = 0xFFE0EAE0.toInt()

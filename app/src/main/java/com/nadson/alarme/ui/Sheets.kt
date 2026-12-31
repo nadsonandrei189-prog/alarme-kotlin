@@ -230,12 +230,21 @@ object Sheets {
                 rightMargin = context.dp(14)
             }
         )
-        val texts = context.vbox()
-        texts.addView(context.label(title, 16f, pal.text, medium = true))
+        val texts = context.vbox().apply {
+            // respiro garantido até o controle vizinho: texto nunca
+            // encosta nem cola no valor/interruptor da direita
+            setPadding(0, 0, context.dp(12), 0)
+        }
+        texts.addView(context.label(title, 16f, pal.text, medium = true).apply {
+            maxLines = 2
+            ellipsize = android.text.TextUtils.TruncateAt.END
+        })
         if (subtitle != null) {
             texts.addView(
                 context.label(subtitle, 13f, pal.muted).apply {
                     setPadding(0, context.dp(2), 0, 0)
+                    maxLines = 2
+                    ellipsize = android.text.TextUtils.TruncateAt.END
                 }
             )
         }
@@ -250,7 +259,13 @@ object Sheets {
     /** Valor à direita de uma linha (texto + chevron). */
     fun valueChevron(context: Context, pal: Pal, value: String): LinearLayout {
         val box = context.hbox()
-        box.addView(context.label(value, 15f, pal.muted))
+        // valor sempre numa linha, com largura máxima: nome longo (ex.:
+        // som escolhido) nunca espreme o título nem estica a linha
+        box.addView(context.label(value, 15f, pal.muted).apply {
+            maxLines = 1
+            ellipsize = android.text.TextUtils.TruncateAt.END
+            maxWidth = context.dp(150)
+        })
         box.addView(
             IconView(context, "chevR", pal.faint),
             LinearLayout.LayoutParams(context.dp(20), context.dp(20)).apply {

@@ -78,12 +78,18 @@ fun alarmRow(
         context.label(
             "$labelText · $description", 13.5f,
             if (alarm.enabled) pal.muted else pal.faint
-        ).apply { setPadding(0, context.dp(2), 0, 0) }
+        ).apply {
+            setPadding(0, context.dp(2), context.dp(12), 0)
+            maxLines = 1
+            ellipsize = android.text.TextUtils.TruncateAt.END
+        }
     )
     row.addView(
         timeBox,
         LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
     )
+    // coluna fixa do ícone de tarefa (reservada mesmo sem tarefa):
+    // interruptores de todas as linhas na mesma posição
     if (alarm.task != RustCore.TASK_NONE) {
         val iconName = when (alarm.task) {
             RustCore.TASK_SHAKE -> "shake"
@@ -96,10 +102,20 @@ fun alarmRow(
                 rightMargin = context.dp(12)
             }
         )
+    } else {
+        row.addView(
+            View(context),
+            LinearLayout.LayoutParams(context.dp(20), context.dp(20)).apply {
+                rightMargin = context.dp(12)
+            }
+        )
     }
     val switch = SwitchView(context, pal, alarm.enabled)
     switch.onToggle = onToggle
-    row.addView(switch)
+    row.addView(
+        switch,
+        LinearLayout.LayoutParams(context.dp(52), context.dp(32))
+    )
     return row
 }
 
@@ -135,6 +151,7 @@ fun buildHomeScreen(context: Context, host: ScreenHost): View {
 
     val scroll = ScrollView(context).apply {
         isVerticalScrollBarEnabled = false
+        isFillViewport = true
         setBackgroundColor(android.graphics.Color.TRANSPARENT)
     }
     val root = context.vbox()
@@ -188,9 +205,14 @@ fun buildHomeScreen(context: Context, host: ScreenHost): View {
 
     val content = context.vbox().apply {
         // respiro inferior para o conteúdo não ficar atrás do botão +
-        setPadding(context.dp(16), context.dp(14), context.dp(16), context.dp(96))
+        setPadding(context.dp(16), context.dp(14), context.dp(16), context.dp(120))
     }
-    root.addView(content)
+    root.addView(
+        content,
+        LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
+        )
+    )
 
     // cartão do próximo alarme
     val nextAlarm = byId[plan.nextId]
@@ -393,6 +415,13 @@ fun buildHomeScreen(context: Context, host: ScreenHost): View {
         content.addView(card)
     }
 
+    // respiro flexível: com poucos alarmes a tela continua preenchida,
+    // sem vão morto embaixo; com muitos, some e a lista rola
+    content.addView(
+        View(context),
+        LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f)
+    )
+
     return scroll
 }
 
@@ -438,17 +467,18 @@ class CalendarScreen(
         val prefs = host.prefs
         val scroll = ScrollView(context).apply {
             isVerticalScrollBarEnabled = false
+            isFillViewport = true
             setBackgroundColor(android.graphics.Color.TRANSPARENT)
         }
         val root = context.vbox().apply {
-            setPadding(context.dp(16), context.dp(18), context.dp(16), context.dp(96))
+            setPadding(context.dp(16), context.dp(18), context.dp(16), context.dp(78))
         }
         scroll.addView(root)
 
         // título + navegação
         val header = context.hbox()
         val title = context.label(
-            "${MONTHS[viewMonth - 1].replaceFirstChar { it.uppercase() }} de $viewYear",
+            "${MONTHS[viewMonth - 1]} de $viewYear",
             22f, pal.text, bold = true
         )
         header.addView(
@@ -470,27 +500,39 @@ class CalendarScreen(
             }
         }
         header.addView(todayChip)
-        val prev = IconView(context, "chevL", pal.muted).apply {
-            isClickable = true
-            setOnClickListener {
-                if (viewMonth == 1) { viewMonth = 12; viewYear-- } else viewMonth--
-                host.refresh()
+        fun monthArrow(icon: String, delta: Int): android.widget.FrameLayout =
+            android.widget.FrameLayout(context).apply {
+                // Material 3 Expressive: forma tonal arredondada,
+                // chevron grosso na cor de destaque, alvo de 48dp
+                background = rounded(
+                    pal.chip, context.dpF(16f), pal.cardBorder, context.dp(1)
+                )
+                isClickable = true
+                setOnClickListener {
+                    viewMonth += delta
+                    if (viewMonth < 1) { viewMonth = 12; viewYear-- }
+                    if (viewMonth > 12) { viewMonth = 1; viewYear++ }
+                    host.refresh()
+                }
+                addView(
+                    IconView(context, icon, pal.accent, 2.6f),
+                    android.widget.FrameLayout.LayoutParams(
+                        context.dp(24), context.dp(24), Gravity.CENTER
+                    )
+                )
             }
-        }
-        val next = IconView(context, "chevR", pal.muted).apply {
-            isClickable = true
-            setOnClickListener {
-                if (viewMonth == 12) { viewMonth = 1; viewYear++ } else viewMonth++
-                host.refresh()
-            }
-        }
         header.addView(
-            prev,
+            monthArrow("chevL", -1),
             LinearLayout.LayoutParams(context.dp(48), context.dp(48)).apply {
-                leftMargin = context.dp(4)
+                leftMargin = context.dp(8)
             }
         )
-        header.addView(next, LinearLayout.LayoutParams(context.dp(48), context.dp(48)))
+        header.addView(
+            monthArrow("chevR", 1),
+            LinearLayout.LayoutParams(context.dp(48), context.dp(48)).apply {
+                leftMargin = context.dp(8)
+            }
+        )
         root.addView(header)
 
         // barra do horário escolhido (fluxo dele)
@@ -555,9 +597,9 @@ class CalendarScreen(
         // grade do mês
         val gridCard = Sheets.card(context, pal)
         gridCard.setPadding(context.dp(10), context.dp(12), context.dp(10), context.dp(12))
+        gridCard.minimumHeight = context.dp(356)
         gridCard.layoutParams = LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT
+            LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
         ).apply { topMargin = context.dp(8) }
 
         val weekHeader = context.hbox()
@@ -582,18 +624,28 @@ class CalendarScreen(
                 val cell = cells[row * 7 + col]
                 line.addView(
                     dayCell(cell),
-                    LinearLayout.LayoutParams(0, context.dp(48), 1f).apply {
+                    LinearLayout.LayoutParams(
+                        0, LinearLayout.LayoutParams.MATCH_PARENT, 1f
+                    ).apply {
                         setMargins(context.dp(2), context.dp(2), context.dp(2), context.dp(2))
                     }
                 )
             }
-            gridCard.addView(line)
+            // cada semana com o mesmo peso: a grade preenche a altura
+            // disponível em qualquer aparelho, sem vão morto embaixo
+            gridCard.addView(
+                line,
+                LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
+                )
+            )
         }
         root.addView(gridCard)
 
         // legenda (prévia A): quadradinho preenchido = plantão
         val legend = context.hbox().apply {
-            setPadding(context.dp(6), context.dp(14), 0, 0)
+            // respiro à direita: a legenda termina antes do botão +
+            setPadding(context.dp(6), context.dp(14), context.dp(76), 0)
         }
         legend.addView(
             View(context).apply {

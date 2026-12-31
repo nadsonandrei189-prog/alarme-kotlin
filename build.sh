@@ -1,5 +1,5 @@
 #!/bin/bash
-# Build manual do Alarme 1.2 (visual prévia A): núcleo Rust + casca Kotlin framework-only.
+# Build manual do Alarme 1.3 (lote pós-v1.2: layout): núcleo Rust + casca Kotlin framework-only.
 # Sem Gradle. Pipeline: cargo test -> cargo (aarch64) -> aapt2 -> kotlinc
 # -> d8 -> zipalign -> apksigner.
 set -euo pipefail
@@ -21,7 +21,7 @@ ANDROID_JAR="$ANDROID_HOME/platforms/android-34/android.jar"
 KOTLIN_STDLIB="$HOME/workspace/android/kotlinc/lib/kotlin-stdlib.jar"
 KEYSTORE="$PROJ/alarme-debug.keystore"
 BUILD_DIR="$PROJ/build/manual"
-OUT_APK="$PROJ/alarme-v1.2.apk"
+OUT_APK="$PROJ/alarme-v1.3.apk"
 SO_SRC="$PROJ/rust/alarme_core/target/aarch64-linux-android/release/libalarme_core.so"
 
 cd "$PROJ"
@@ -52,7 +52,7 @@ echo "== aapt2 link =="
 "$AAPT2" link -o "$BUILD_DIR/linked.apk" -I "$ANDROID_JAR" \
   --manifest app/src/main/AndroidManifest.xml \
   --min-sdk-version 26 --target-sdk-version 34 \
-  --version-code 3 --version-name 1.2 \
+  --version-code 4 --version-name 1.3 \
   --auto-add-overlay \
   -R "$BUILD_DIR/compiled.zip" --java "$BUILD_DIR/gen"
 

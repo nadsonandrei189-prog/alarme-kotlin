@@ -132,12 +132,23 @@ class AlarmEditSheet(
                 rightMargin = context.dp(14)
             }
         )
+        val soundTexts = context.vbox().apply {
+            setPadding(0, 0, context.dp(12), 0)
+        }
+        soundTexts.addView(
+            context.label("Som do alarme", 16f, pal.text, medium = true)
+        )
+        // nome do som como subtítulo: nome longo nunca espreme o título
+        soundValue = context.label(soundName(sound), 13f, pal.muted).apply {
+            setPadding(0, context.dp(2), 0, 0)
+            maxLines = 2
+            ellipsize = android.text.TextUtils.TruncateAt.END
+        }
+        soundTexts.addView(soundValue)
         soundRow.addView(
-            context.label("Som do alarme", 16f, pal.text, medium = true),
+            soundTexts,
             LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         )
-        soundValue = context.label(soundName(sound), 15f, pal.muted)
-        soundRow.addView(soundValue)
         soundRow.addView(
             IconView(context, "chevR", pal.faint),
             LinearLayout.LayoutParams(context.dp(20), context.dp(20)).apply {
@@ -551,7 +562,11 @@ class AlarmEditSheet(
             }
         )
         row.addView(
-            context.label(title, 16f, pal.text, medium = true),
+            context.label(title, 16f, pal.text, medium = true).apply {
+                setPadding(0, 0, context.dp(12), 0)
+                maxLines = 2
+                ellipsize = android.text.TextUtils.TruncateAt.END
+            },
             LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         )
         val valueLabel = context.label(
@@ -578,7 +593,7 @@ class AlarmEditSheet(
         row.addView(minus, LinearLayout.LayoutParams(context.dp(48), context.dp(48)))
         row.addView(
             valueLabel,
-            LinearLayout.LayoutParams(context.dp(64), LinearLayout.LayoutParams.WRAP_CONTENT)
+            LinearLayout.LayoutParams(context.dp(58), LinearLayout.LayoutParams.WRAP_CONTENT)
         )
         row.addView(plus, LinearLayout.LayoutParams(context.dp(48), context.dp(48)))
         return row
