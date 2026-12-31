@@ -240,7 +240,12 @@ fun buildHomeScreen(context: Context, host: ScreenHost): View {
         )
         val switch = SwitchView(context, pal, nextAlarm.enabled)
         switch.onToggle = { host.toggleAlarm(nextAlarm, it) }
-        top.addView(switch)
+        // tamanho explícito, como nas linhas de alarme: interruptor
+        // nunca entra em layout sem largura/altura próprias
+        top.addView(
+            switch,
+            LinearLayout.LayoutParams(context.dp(52), context.dp(48))
+        )
         card.addView(top)
 
         val timeRow = context.hbox().apply { setPadding(0, context.dp(6), 0, 0) }

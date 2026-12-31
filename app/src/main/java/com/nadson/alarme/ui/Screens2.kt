@@ -422,7 +422,7 @@ fun buildSettingsScreen(context: Context, host: ScreenHost): View {
         Sheets.settingRow(
             context, pal, "info", "Alarme",
             "Sem anúncios, sem conta, tudo neste aparelho",
-            Sheets.valueChevron(context, pal, "versão 1.4")
+            Sheets.valueChevron(context, pal, "versão 1.5")
         ) { }
     )
     aboutCard.addView(Sheets.divider(context, pal))

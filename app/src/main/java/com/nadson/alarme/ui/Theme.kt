@@ -606,11 +606,17 @@ class SwitchView(context: Context, private val pal: Pal, initial: Boolean) : Vie
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        // alvo de toque mínimo de 48dp de altura; o trilho desenhado
-        // continua com 32dp, centrado (ver onDraw)
-        val w = maxOf(context.dp(52), MeasureSpec.getSize(widthMeasureSpec))
-        val h = maxOf(context.dp(48), MeasureSpec.getSize(heightMeasureSpec))
-        setMeasuredDimension(w, h)
+        // tamanho desejado fixo 52x48dp (alvo de toque de 48dp; trilho
+        // desenhado com 32dp, centrado — ver onDraw). resolveSize
+        // respeita o modo da spec: com AT_MOST/UNSPECIFIED vale o
+        // desejado, NUNCA o tamanho da spec — usar getSize aqui fazia
+        // o interruptor medir a largura/altura inteira disponível e
+        // esticar o card do próximo alarme (regressão da v1.4, prints
+        // dele em 2026-12-31: card gigante vazio + barra verde larga)
+        setMeasuredDimension(
+            resolveSize(context.dp(52), widthMeasureSpec),
+            resolveSize(context.dp(48), heightMeasureSpec)
+        )
     }
 
     override fun onDraw(canvas: Canvas) {
