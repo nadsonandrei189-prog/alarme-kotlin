@@ -135,21 +135,15 @@ fun buildHomeScreen(context: Context, host: ScreenHost): View {
 
     val scroll = ScrollView(context).apply {
         isVerticalScrollBarEnabled = false
-        setBackgroundColor(pal.bg)
+        setBackgroundColor(android.graphics.Color.TRANSPARENT)
     }
     val root = context.vbox()
     scroll.addView(root)
 
-    // cabeçalho céu
+    // cabeçalho sobre o fundo vidro grafite (prévia A: data + hora grande)
     val header = FrameLayout(context)
-    header.addView(
-        SkyView(context, pal, cal.get(Calendar.HOUR_OF_DAY)),
-        FrameLayout.LayoutParams(
-            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT
-        )
-    )
     val headerContent = context.vbox().apply {
-        setPadding(context.dp(22), context.dp(26), context.dp(22), context.dp(22))
+        setPadding(context.dp(22), context.dp(22), context.dp(22), context.dp(6))
     }
     val weekday = cal.get(Calendar.DAY_OF_WEEK) - 1
     headerContent.addView(
@@ -176,10 +170,6 @@ fun buildHomeScreen(context: Context, host: ScreenHost): View {
         )
     }
     headerContent.addView(clockLine)
-    headerContent.addView(
-        context.label(greeting(cal.get(Calendar.HOUR_OF_DAY)), 16f, pal.muted)
-            .apply { setPadding(0, context.dp(2), 0, 0) }
-    )
     header.addView(
         headerContent,
         FrameLayout.LayoutParams(
@@ -191,12 +181,14 @@ fun buildHomeScreen(context: Context, host: ScreenHost): View {
     root.addView(
         header,
         LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, context.dp(176)
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
         )
     )
 
     val content = context.vbox().apply {
-        setPadding(context.dp(16), context.dp(16), context.dp(16), context.dp(96))
+        // respiro inferior para o conteúdo não ficar atrás do botão +
+        setPadding(context.dp(16), context.dp(14), context.dp(16), context.dp(96))
     }
     root.addView(content)
 
@@ -446,7 +438,7 @@ class CalendarScreen(
         val prefs = host.prefs
         val scroll = ScrollView(context).apply {
             isVerticalScrollBarEnabled = false
-            setBackgroundColor(pal.bg)
+            setBackgroundColor(android.graphics.Color.TRANSPARENT)
         }
         val root = context.vbox().apply {
             setPadding(context.dp(16), context.dp(18), context.dp(16), context.dp(96))
@@ -466,7 +458,7 @@ class CalendarScreen(
         val todayChip = context.label(
             "Hoje", 14f, pal.accent, bold = true, gravity = Gravity.CENTER
         ).apply {
-            background = rounded(pal.chip, context.dpF(16f))
+            background = rounded(pal.chip, context.dpF(20f), pal.cardBorder, context.dp(1))
             minHeight = context.dp(48)
             setPadding(context.dp(16), context.dp(7), context.dp(16), context.dp(7))
             isClickable = true
@@ -534,7 +526,7 @@ class CalendarScreen(
             prefs.calendarLabel.ifEmpty { "Sem rótulo" }, 14f, pal.accent,
             medium = true, gravity = Gravity.CENTER
         ).apply {
-            background = rounded(pal.chip, context.dpF(16f))
+            background = rounded(pal.chip, context.dpF(20f), pal.cardBorder, context.dp(1))
             setPadding(context.dp(14), context.dp(8), context.dp(14), context.dp(8))
             isClickable = true
             setOnClickListener { editQuickLabel() }
@@ -599,32 +591,33 @@ class CalendarScreen(
         }
         root.addView(gridCard)
 
-        // legenda
+        // legenda (prévia A): quadradinho preenchido = plantão
         val legend = context.hbox().apply {
-            setPadding(context.dp(6), context.dp(12), 0, 0)
+            setPadding(context.dp(6), context.dp(14), 0, 0)
         }
         legend.addView(
-            View(context).apply { background = circle(pal.accent) },
-            LinearLayout.LayoutParams(context.dp(8), context.dp(8)).apply {
-                rightMargin = context.dp(6)
+            View(context).apply {
+                background = rounded(pal.accent, context.dpF(5f))
+            },
+            LinearLayout.LayoutParams(context.dp(16), context.dp(16)).apply {
+                rightMargin = context.dp(7)
             }
         )
-        // "com alarme" (não "alarme marcado"): a legenda inteira termina
-        // antes do botão + flutuante, que começa em 280dp numa tela de 360dp
-        legend.addView(context.label("com alarme", 13f, pal.muted))
+        legend.addView(context.label("plantão", 13.5f, pal.muted))
         legend.addView(
             View(context).apply {
                 background = rounded(
-                    android.graphics.Color.TRANSPARENT, context.dpF(4f),
+                    android.graphics.Color.TRANSPARENT, context.dpF(8f),
                     pal.faint, context.dp(1)
                 )
             },
-            LinearLayout.LayoutParams(context.dp(8), context.dp(8)).apply {
-                leftMargin = context.dp(16)
-                rightMargin = context.dp(6)
+            LinearLayout.LayoutParams(context.dp(15), context.dp(15)).apply {
+                leftMargin = context.dp(20)
+                rightMargin = context.dp(7)
             }
         )
-        legend.addView(context.label("desligado", 13f, pal.muted))
+        // legenda curta: termina antes do botão + flutuante
+        legend.addView(context.label("desligado/passado", 13.5f, pal.muted))
         root.addView(legend)
 
         return scroll
@@ -632,11 +625,32 @@ class CalendarScreen(
 
     private fun dayCell(cell: RustCore.Cell): View {
         val pal = host.pal
-        val prefs = host.prefs
+        // Dia de plantão: célula INTEIRA preenchida em verde-sálvia
+        // (pedido dele — distinguir folga de plantão de relance, sem
+        // bolinha). Desligado: só contorno. Hoje: contorno claro por
+        // dentro, distinguível dos outros plantões.
+        val isShift = cell.alarmCount > 0 && cell.hasEnabled && !cell.isPast
+        val isOff = cell.alarmCount > 0 && !cell.hasEnabled && !cell.isPast
+        val todayStroke =
+            if (pal.dark) android.graphics.Color.WHITE else pal.accentDeep
         val box = context.vbox().apply {
             gravity = Gravity.CENTER
-            if (cell.isToday) {
-                background = rounded(pal.chip, context.dpF(16f))
+            background = when {
+                isShift && cell.isToday -> rounded(
+                    pal.accent, context.dpF(14f), todayStroke, context.dp(2)
+                )
+                isShift -> rounded(pal.accent, context.dpF(14f))
+                isOff && cell.isToday -> rounded(
+                    pal.chip, context.dpF(14f), todayStroke, context.dp(2)
+                )
+                isOff -> rounded(
+                    android.graphics.Color.TRANSPARENT, context.dpF(14f),
+                    pal.faint, context.dp(1)
+                )
+                cell.isToday -> rounded(
+                    pal.chip, context.dpF(14f), todayStroke, context.dp(2)
+                )
+                else -> null
             }
             isClickable = true
             setOnClickListener { onDayTap(cell) }
@@ -646,6 +660,7 @@ class CalendarScreen(
             }
         }
         val numberColor = when {
+            isShift -> pal.onAccent
             !cell.inMonth -> pal.faint
             cell.isPast -> pal.faint
             cell.isToday -> pal.accent
@@ -654,32 +669,18 @@ class CalendarScreen(
         box.addView(
             context.label(
                 cell.day.toString(), 17f, numberColor,
-                bold = cell.isToday, gravity = Gravity.CENTER
+                bold = cell.isToday || isShift, gravity = Gravity.CENTER
             )
         )
-        // marcador: só um ponto (o horário já está no cartão de cima).
-        // Dia passado não mostra marcador nenhum — grade limpa.
-        if (cell.alarmCount > 0 && !cell.isPast) {
-            val markerRow = context.hbox().apply { gravity = Gravity.CENTER }
-            val dot = View(context).apply {
-                background = if (cell.hasEnabled) circle(pal.accent)
-                else rounded(
-                    android.graphics.Color.TRANSPARENT, context.dpF(4f),
-                    pal.faint, context.dp(1)
+        // mais de um alarme no dia: "+n" discreto sob o número
+        if (cell.alarmCount > 1 && !cell.isPast) {
+            box.addView(
+                context.label(
+                    "+${cell.alarmCount - 1}", 10.5f,
+                    if (isShift) pal.onAccent else pal.muted,
+                    medium = true, gravity = Gravity.CENTER
                 )
-            }
-            markerRow.addView(dot, LinearLayout.LayoutParams(context.dp(7), context.dp(7)))
-            if (cell.alarmCount > 1) {
-                markerRow.addView(
-                    context.label(
-                        "+${cell.alarmCount - 1}", 10.5f, pal.muted, medium = true
-                    ).apply { setPadding(context.dp(3), 0, 0, 0) }
-                )
-            }
-            box.addView(markerRow)
-        } else {
-            // espaço reservado para a grade não pular
-            box.addView(View(context), LinearLayout.LayoutParams(1, context.dp(13)))
+            )
         }
         return box
     }

@@ -27,7 +27,7 @@ fun buildStatsScreen(context: Context, host: ScreenHost): View {
 
     val scroll = ScrollView(context).apply {
         isVerticalScrollBarEnabled = false
-        setBackgroundColor(pal.bg)
+        setBackgroundColor(android.graphics.Color.TRANSPARENT)
     }
     val root = context.vbox().apply {
         setPadding(context.dp(16), context.dp(18), context.dp(16), context.dp(96))
@@ -280,7 +280,7 @@ fun buildSettingsScreen(context: Context, host: ScreenHost): View {
 
     val scroll = ScrollView(context).apply {
         isVerticalScrollBarEnabled = false
-        setBackgroundColor(pal.bg)
+        setBackgroundColor(android.graphics.Color.TRANSPARENT)
     }
     val root = context.vbox().apply {
         setPadding(context.dp(16), context.dp(18), context.dp(16), context.dp(96))
@@ -412,7 +412,7 @@ fun buildSettingsScreen(context: Context, host: ScreenHost): View {
         Sheets.settingRow(
             context, pal, "info", "Alarme",
             "Sem anúncios, sem conta, tudo neste aparelho",
-            Sheets.valueChevron(context, pal, "versão 1.1")
+            Sheets.valueChevron(context, pal, "versão 1.2")
         ) { }
     )
     aboutCard.addView(Sheets.divider(context, pal))

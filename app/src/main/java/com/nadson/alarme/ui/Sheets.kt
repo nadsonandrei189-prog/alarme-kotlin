@@ -260,9 +260,9 @@ object Sheets {
         return box
     }
 
-    /** Cartão padrão das telas. */
+    /** Cartão padrão das telas: vidro translúcido arredondado (prévia A). */
     fun card(context: Context, pal: Pal): LinearLayout = context.vbox().apply {
-        background = rounded(pal.card, context.dpF(24f), pal.cardBorder, context.dp(1))
+        background = rounded(pal.card, context.dpF(28f), pal.cardBorder, context.dp(1))
         setPadding(context.dp(18), context.dp(8), context.dp(18), context.dp(8))
     }
 

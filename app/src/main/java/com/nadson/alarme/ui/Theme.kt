@@ -22,9 +22,11 @@ import kotlin.math.min
 import kotlin.math.sin
 
 /**
- * Identidade visual sóbria (v1.1, pedido dele: nada de cor chamativa):
- * grafite com verde-sálvia dessaturado no escuro; off-white com o mesmo
- * verde fechado no claro. App limpo e eficiente, sem decoração.
+ * Identidade visual (v1.2, prévia A aprovada por ele em 2026-12-31):
+ * vidro grafite e sálvia estilo iOS — fundo grafite escuro com brilho
+ * verde discreto, cards translúcidos arredondados, verde-sálvia nos
+ * destaques. Tema claro no mesmo espírito. Só a roupa: o app continua
+ * sendo o alarme de escala, funcionamento intocado.
  */
 data class Pal(
     val dark: Boolean,
@@ -50,44 +52,45 @@ data class Pal(
 object Theme {
     val DARK = Pal(
         dark = true,
-        skyTop = 0xFF14171C.toInt(),
-        skyMid = 0xFF14171C.toInt(),
-        skyGlow = 0xFF191E24.toInt(),
-        bg = 0xFF14171C.toInt(),
-        card = 0xFF1E232B.toInt(),
-        cardAlt = 0xFF262D37.toInt(),
-        cardBorder = 0xFF2E3642.toInt(),
-        text = 0xFFE8EAED.toInt(),
-        muted = 0xFFA7B0BC.toInt(),
-        faint = 0xFF7C8794.toInt(),
-        accent = 0xFF9DB89A.toInt(),
-        accentDeep = 0xFF7E9C7B.toInt(),
-        onAccent = 0xFF14201A.toInt(),
-        green = 0xFF9DB89A.toInt(),
+        skyTop = 0xFF0D1014.toInt(),
+        skyMid = 0xFF11161B.toInt(),
+        skyGlow = 0xFF22382B.toInt(),
+        bg = 0xFF0D1014.toInt(),
+        // vidro: translúcido sobre o fundo com brilho
+        card = 0xB82A332D.toInt(),
+        cardAlt = 0xCC343F37.toInt(),
+        cardBorder = 0x40B9D2B4.toInt(),
+        text = 0xFFF2F4F2.toInt(),
+        muted = 0xFFB4BEB6.toInt(),
+        faint = 0xFF8B968E.toInt(),
+        accent = 0xFFA9C6A2.toInt(),
+        accentDeep = 0xFF87A982.toInt(),
+        onAccent = 0xFF16241A.toInt(),
+        green = 0xFFA9C6A2.toInt(),
         danger = 0xFFC47A72.toInt(),
-        tabBar = 0xFF191E24.toInt(),
-        chip = 0xFF242C26.toInt()
+        tabBar = 0xE62E3831.toInt(),
+        chip = 0x993A4740.toInt()
     )
 
     val LIGHT = Pal(
         dark = false,
-        skyTop = 0xFFF4F5F3.toInt(),
-        skyMid = 0xFFF4F5F3.toInt(),
-        skyGlow = 0xFFECEEEA.toInt(),
-        bg = 0xFFF4F5F3.toInt(),
-        card = 0xFFFFFFFF.toInt(),
-        cardAlt = 0xFFECEEEA.toInt(),
-        cardBorder = 0xFFDDE1DC.toInt(),
-        text = 0xFF20262B.toInt(),
-        muted = 0xFF5C666E.toInt(),
-        faint = 0xFF8A949B.toInt(),
+        skyTop = 0xFFF2F5F1.toInt(),
+        skyMid = 0xFFEDF2EC.toInt(),
+        skyGlow = 0xFFDCE9DC.toInt(),
+        bg = 0xFFF2F5F1.toInt(),
+        card = 0xD9FFFFFF.toInt(),
+        cardAlt = 0xCCEDF2EC.toInt(),
+        cardBorder = 0xFFD5DED3.toInt(),
+        text = 0xFF1E2620.toInt(),
+        muted = 0xFF56645A.toInt(),
+        faint = 0xFF84917F.toInt(),
         accent = 0xFF4F7355.toInt(),
         accentDeep = 0xFF3E5C44.toInt(),
         onAccent = 0xFFFFFFFF.toInt(),
         green = 0xFF4F7355.toInt(),
         danger = 0xFFB3554D.toInt(),
-        tabBar = 0xFFFFFFFF.toInt(),
-        chip = 0xFFE3EAE2.toInt()
+        tabBar = 0xF2FFFFFF.toInt(),
+        chip = 0xFFE0EAE0.toInt()
     )
 
     fun resolve(context: Context, prefs: Prefs): Pal = when (prefs.themeMode) {
@@ -231,7 +234,8 @@ fun greeting(hour: Int): String = when (hour) {
 }
 
 // ---------------------------------------------------------------------------
-// Fundo limpo (degradê quase imperceptível, sem astro nem nuvem — v1.1)
+// Fundo vidro grafite (v1.2, prévia A): grafite escuro com brilho verde
+// discreto vindo do canto superior direito, atrás dos cards translúcidos.
 // ---------------------------------------------------------------------------
 
 class SkyView(context: Context, private val pal: Pal, private val hour: Int) : View(context) {
@@ -242,9 +246,19 @@ class SkyView(context: Context, private val pal: Pal, private val hour: Int) : V
         val w = width.toFloat()
         val h = height.toFloat()
         if (w == 0f || h == 0f) return
+        // base grafite
         paint.shader = LinearGradient(
-            0f, 0f, 0f, h,
-            intArrayOf(pal.skyTop, pal.skyGlow),
+            0f, 0f, w, h,
+            intArrayOf(pal.skyTop, pal.skyMid),
+            floatArrayOf(0f, 1f),
+            Shader.TileMode.CLAMP
+        )
+        canvas.drawRect(0f, 0f, w, h, paint)
+        // brilho verde discreto no canto superior direito
+        val glowRadius = maxOf(w, h) * 0.95f
+        paint.shader = android.graphics.RadialGradient(
+            w * 1.05f, -h * 0.08f, glowRadius,
+            intArrayOf(pal.skyGlow, Color.TRANSPARENT),
             floatArrayOf(0f, 1f),
             Shader.TileMode.CLAMP
         )

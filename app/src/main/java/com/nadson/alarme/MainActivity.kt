@@ -24,12 +24,15 @@ import com.nadson.alarme.ui.IconView
 import com.nadson.alarme.ui.Pal
 import com.nadson.alarme.ui.ScreenHost
 import com.nadson.alarme.ui.Sheets
+import com.nadson.alarme.ui.SkyView
 import com.nadson.alarme.ui.Theme
+import com.nadson.alarme.ui.rounded
 import com.nadson.alarme.ui.buildHomeScreen
 import com.nadson.alarme.ui.buildSettingsScreen
 import com.nadson.alarme.ui.buildStatsScreen
 import com.nadson.alarme.ui.circle
 import com.nadson.alarme.ui.dp
+import com.nadson.alarme.ui.dpF
 import com.nadson.alarme.ui.hbox
 import com.nadson.alarme.ui.label
 import com.nadson.alarme.ui.showSleepTimerSheet
@@ -117,6 +120,14 @@ class MainActivity : Activity(), ScreenHost {
         val root = FrameLayout(this).apply {
             setBackgroundColor(pal.bg)
         }
+        // fundo vidro grafite com brilho verde atrás de tudo (prévia A)
+        root.addView(
+            SkyView(this, pal, Calendar.getInstance().get(Calendar.HOUR_OF_DAY)),
+            FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT
+            )
+        )
         val column = vbox()
         contentBox = FrameLayout(this)
         column.addView(
@@ -135,23 +146,25 @@ class MainActivity : Activity(), ScreenHost {
             )
         )
 
-        // botão + flutuante, pequeno e discreto
+        // botão + flutuante em verde-sálvia (prévia A)
         fab = FrameLayout(this).apply {
-            background = circle(pal.cardAlt)
-            elevation = dp(4).toFloat()
+            background = circle(pal.accent)
+            elevation = dp(6).toFloat()
             isClickable = true
             setOnClickListener { newAlarm() }
             addView(
-                IconView(this@MainActivity, "plus", pal.accent, 2.2f),
-                FrameLayout.LayoutParams(dp(24), dp(24), Gravity.CENTER)
+                IconView(this@MainActivity, "plus", pal.onAccent, 2.2f),
+                FrameLayout.LayoutParams(dp(26), dp(26), Gravity.CENTER)
             )
         }
         root.addView(
             fab,
-            FrameLayout.LayoutParams(dp(48), dp(48)).apply {
+            FrameLayout.LayoutParams(dp(54), dp(54)).apply {
                 gravity = Gravity.BOTTOM or Gravity.END
-                rightMargin = dp(16)
-                bottomMargin = dp(84)
+                rightMargin = dp(18)
+                // base acima da pílula de abas; o inset real da barra de
+                // navegação é somado no listener abaixo (botões ou gestos)
+                bottomMargin = dp(92)
             }
         )
 
@@ -172,6 +185,11 @@ class MainActivity : Activity(), ScreenHost {
                 bottom = insets.systemWindowInsetBottom
             }
             column.setPadding(0, top, 0, bottom)
+            // margem automática: o + acompanha a altura real da barra de
+            // navegação, sem assumir botões nem gestos
+            (fab.layoutParams as FrameLayout.LayoutParams).bottomMargin =
+                bottom + dp(92)
+            fab.requestLayout()
             insets
         }
         setContentView(root)
@@ -179,9 +197,20 @@ class MainActivity : Activity(), ScreenHost {
     }
 
     private fun buildTabBar(): LinearLayout {
+        // pílula de vidro flutuante (prévia A); a margem inferior real vem
+        // do inset da barra de navegação aplicado na coluna (raiz)
         val bar = hbox().apply {
-            setBackgroundColor(pal.tabBar)
-            setPadding(dp(8), dp(8), dp(8), dp(8))
+            background = rounded(pal.tabBar, dpF(34f), pal.cardBorder, dp(1))
+            elevation = dp(8).toFloat()
+            setPadding(dp(10), dp(8), dp(10), dp(8))
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                leftMargin = dp(14)
+                rightMargin = dp(14)
+                bottomMargin = dp(10)
+            }
         }
         val tabs = listOf(
             "bell" to "Hoje",
@@ -208,10 +237,15 @@ class MainActivity : Activity(), ScreenHost {
             )
             item.addView(
                 label(
-                    text, 11.5f,
+                    text, 10.5f,
                     if (selected) pal.accent else pal.faint,
                     medium = selected, gravity = Gravity.CENTER
-                ).apply { setPadding(0, dp(3), 0, 0) }
+                ).apply {
+                    setPadding(0, dp(3), 0, 0)
+                    // nome sempre dentro da pílula, numa linha só
+                    maxLines = 1
+                    ellipsize = android.text.TextUtils.TruncateAt.END
+                }
             )
             bar.addView(
                 item,
