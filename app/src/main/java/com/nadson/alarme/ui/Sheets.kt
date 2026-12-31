@@ -252,7 +252,16 @@ object Sheets {
             texts,
             LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         )
-        if (trailing != null) row.addView(trailing)
+        if (trailing != null) {
+            if (trailing is SwitchView) {
+                row.addView(
+                    trailing,
+                    LinearLayout.LayoutParams(context.dp(52), context.dp(48))
+                )
+            } else {
+                row.addView(trailing)
+            }
+        }
         return row
     }
 

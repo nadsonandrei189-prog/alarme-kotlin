@@ -114,7 +114,7 @@ fun alarmRow(
     switch.onToggle = onToggle
     row.addView(
         switch,
-        LinearLayout.LayoutParams(context.dp(52), context.dp(32))
+        LinearLayout.LayoutParams(context.dp(52), context.dp(48))
     )
     return row
 }
@@ -155,7 +155,13 @@ fun buildHomeScreen(context: Context, host: ScreenHost): View {
         setBackgroundColor(android.graphics.Color.TRANSPARENT)
     }
     val root = context.vbox()
-    scroll.addView(root)
+    scroll.addView(
+        root,
+        FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT,
+            FrameLayout.LayoutParams.MATCH_PARENT
+        )
+    )
 
     // cabeçalho sobre o fundo vidro grafite (prévia A: data + hora grande)
     val header = FrameLayout(context)
@@ -471,16 +477,28 @@ class CalendarScreen(
             setBackgroundColor(android.graphics.Color.TRANSPARENT)
         }
         val root = context.vbox().apply {
-            setPadding(context.dp(16), context.dp(18), context.dp(16), context.dp(78))
+            setPadding(context.dp(16), context.dp(18), context.dp(16), context.dp(12))
         }
-        scroll.addView(root)
+        scroll.addView(
+            root,
+            FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT
+            )
+        )
 
         // título + navegação
         val header = context.hbox()
         val title = context.label(
             "${MONTHS[viewMonth - 1]} de $viewYear",
-            22f, pal.text, bold = true
-        )
+            20f, pal.text, bold = true
+        ).apply {
+            // uma linha só, com respiro até o chip Hoje: nome do mês
+            // nunca encosta nem quebra ("setembro de 2027" incluso)
+            maxLines = 1
+            ellipsize = android.text.TextUtils.TruncateAt.END
+            setPadding(0, 0, context.dp(10), 0)
+        }
         header.addView(
             title,
             LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
@@ -490,7 +508,7 @@ class CalendarScreen(
         ).apply {
             background = rounded(pal.chip, context.dpF(20f), pal.cardBorder, context.dp(1))
             minHeight = context.dp(48)
-            setPadding(context.dp(16), context.dp(7), context.dp(16), context.dp(7))
+            setPadding(context.dp(12), context.dp(7), context.dp(12), context.dp(7))
             isClickable = true
             setOnClickListener {
                 val cal = Calendar.getInstance()
@@ -524,13 +542,13 @@ class CalendarScreen(
         header.addView(
             monthArrow("chevL", -1),
             LinearLayout.LayoutParams(context.dp(48), context.dp(48)).apply {
-                leftMargin = context.dp(8)
+                leftMargin = context.dp(6)
             }
         )
         header.addView(
             monthArrow("chevR", 1),
             LinearLayout.LayoutParams(context.dp(48), context.dp(48)).apply {
-                leftMargin = context.dp(8)
+                leftMargin = context.dp(6)
             }
         )
         root.addView(header)
@@ -644,8 +662,11 @@ class CalendarScreen(
 
         // legenda (prévia A): quadradinho preenchido = plantão
         val legend = context.hbox().apply {
-            // respiro à direita: a legenda termina antes do botão +
-            setPadding(context.dp(6), context.dp(14), context.dp(76), 0)
+            // mesma faixa do botão + flutuante (54dp): legenda à
+            // esquerda, + à direita, sem vão morto entre grade e pílula;
+            // respiro à direita para o texto terminar antes do botão
+            minimumHeight = context.dp(54)
+            setPadding(context.dp(6), context.dp(8), context.dp(76), 0)
         }
         legend.addView(
             View(context).apply {

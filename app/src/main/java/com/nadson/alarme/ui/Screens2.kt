@@ -30,18 +30,42 @@ fun buildStatsScreen(context: Context, host: ScreenHost): View {
         setBackgroundColor(android.graphics.Color.TRANSPARENT)
     }
     val root = context.vbox().apply {
-        setPadding(context.dp(16), context.dp(18), context.dp(16), context.dp(24))
+        setPadding(context.dp(16), context.dp(18), context.dp(16), context.dp(16))
     }
-    scroll.addView(root)
+    scroll.addView(
+        root,
+        android.widget.FrameLayout.LayoutParams(
+            android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
+            android.widget.FrameLayout.LayoutParams.MATCH_PARENT
+        )
+    )
 
     root.addView(context.label("Estatísticas", 24f, pal.text, bold = true))
 
+    // Sem espaçador vazio entre blocos: quem cresce com peso é o
+    // próprio card, com o conteúdo centrado dentro dele. A tela fica
+    // preenchida em qualquer altura, sem vão morto entre os blocos
+    // (defeito dos prints dele em 2026-12-31).
+    fun numberCard(value: Int, labelText: String, color: Int): LinearLayout {
+        val card = Sheets.card(context, pal)
+        card.gravity = Gravity.CENTER
+        card.setPadding(context.dp(14), context.dp(14), context.dp(14), context.dp(14))
+        card.addView(
+            context.label(
+                value.toString(), 34f, color, bold = true, gravity = Gravity.CENTER
+            )
+        )
+        card.addView(
+            context.label(labelText, 13f, pal.muted, gravity = Gravity.CENTER)
+                .apply { setPadding(0, context.dp(4), 0, 0) }
+        )
+        return card
+    }
+
     // sequência
     val streakCard = Sheets.card(context, pal)
-    streakCard.layoutParams = LinearLayout.LayoutParams(
-        LinearLayout.LayoutParams.MATCH_PARENT,
-        LinearLayout.LayoutParams.WRAP_CONTENT
-    ).apply { topMargin = context.dp(16) }
+    streakCard.gravity = Gravity.CENTER_VERTICAL
+    streakCard.minimumHeight = context.dp(72)
     streakCard.setPadding(context.dp(18), context.dp(16), context.dp(18), context.dp(16))
     val streakRow = context.hbox()
     streakRow.addView(
@@ -61,61 +85,52 @@ fun buildStatsScreen(context: Context, host: ScreenHost): View {
             18f, pal.text, bold = true
         )
     )
-    streakRow.addView(streakTexts)
+    streakRow.addView(
+        streakTexts,
+        LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+    )
     streakCard.addView(streakRow)
-    root.addView(streakCard)
     root.addView(
-        View(context),
-        LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f)
+        streakCard,
+        LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, 0, 1.05f
+        ).apply { topMargin = context.dp(14) }
     )
 
     // números
-    val numbersRow = context.hbox().apply {
-        setPadding(0, context.dp(14), 0, 0)
-    }
-    fun numberCard(value: Int, labelText: String, color: Int): LinearLayout {
-        val card = Sheets.card(context, pal)
-        card.setPadding(context.dp(14), context.dp(14), context.dp(14), context.dp(14))
-        card.addView(
-            context.label(
-                value.toString(), 30f, color, bold = true, gravity = Gravity.CENTER
-            )
-        )
-        card.addView(
-            context.label(labelText, 13f, pal.muted, gravity = Gravity.CENTER)
-                .apply { setPadding(0, context.dp(2), 0, 0) }
-        )
-        return card
-    }
+    val numbersRow = context.hbox()
+    numbersRow.minimumHeight = context.dp(92)
     numbersRow.addView(
         numberCard(stats.dismissed, "desligados", pal.green),
-        LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f)
             .apply { rightMargin = context.dp(7) }
     )
     numbersRow.addView(
         numberCard(stats.snoozed, "sonecas", pal.snooze),
-        LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f)
             .apply { leftMargin = context.dp(7); rightMargin = context.dp(7) }
     )
     numbersRow.addView(
         numberCard(stats.missed, "perdidos", pal.danger),
-        LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f)
             .apply { leftMargin = context.dp(7) }
     )
-    root.addView(numbersRow)
     root.addView(
-        View(context),
-        LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f)
+        numbersRow,
+        LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, 0, 1.35f
+        ).apply { topMargin = context.dp(14) }
     )
 
     // gráfico 14 dias
     root.addView(Sheets.sectionTitle(context, pal, "ÚLTIMOS 14 DIAS"))
     val chartCard = Sheets.card(context, pal)
+    chartCard.minimumHeight = context.dp(140)
     chartCard.setPadding(context.dp(14), context.dp(14), context.dp(14), context.dp(10))
     chartCard.addView(
         StatsDotsView(context, pal, stats.last14),
         LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, context.dp(76)
+            LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
         )
     )
     val legend = context.hbox().apply {
@@ -136,54 +151,78 @@ fun buildStatsScreen(context: Context, host: ScreenHost): View {
     legendItem(pal.snooze, "soneca")
     legendItem(pal.danger, "perdeu")
     chartCard.addView(legend)
-    root.addView(chartCard)
     root.addView(
-        View(context),
-        LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f)
+        chartCard,
+        LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, 0, 1.45f
+        )
     )
 
-    // resumo do mês (olhando pra frente): plantões marcados e folgas.
-    // A lista de alarmes já tocados saiu da tela a pedido dele — os
-    // dados continuam no banco, só não aparecem aqui.
-    val monthCal = Calendar.getInstance()
-    val monthYear = monthCal.get(Calendar.YEAR)
-    val month = monthCal.get(Calendar.MONTH) + 1
-    val daysInMonth = monthCal.getActualMaximum(Calendar.DAY_OF_MONTH)
-    val alarms = host.alarms()
-    var shiftDays = 0
-    for (day in 1..daysInMonth) {
-        val weekday = Calendar.getInstance().apply {
-            set(Calendar.YEAR, monthYear)
-            set(Calendar.MONTH, month - 1)
-            set(Calendar.DAY_OF_MONTH, day)
-        }.get(Calendar.DAY_OF_WEEK) - 1
-        val hasShift = alarms.any { alarm ->
-            alarm.enabled && when (alarm.kind) {
-                RustCore.KIND_ONCE ->
-                    alarm.year == monthYear && alarm.month == month &&
-                        alarm.day == day
-                else -> alarm.mask and (1 shl weekday) != 0
-            }
+    // Resumo do mês: plantão é dia marcado OU já ocorrido. Alarme
+    // único desliga depois de tocar, então os dias passados vêm do
+    // histórico (e do alarme único passado, mesmo desligado) — contar
+    // só alarme ligado zerava o mês (defeito do print dele).
+    // A lista de alarmes já tocados continua fora da tela, a pedido
+    // dele; os dados seguem no banco e alimentam esta contagem.
+    val todayCal = Calendar.getInstance()
+    val monthYear = todayCal.get(Calendar.YEAR)
+    val month = todayCal.get(Calendar.MONTH) + 1
+    val todayDay = todayCal.get(Calendar.DAY_OF_MONTH)
+    val daysInMonth = todayCal.getActualMaximum(Calendar.DAY_OF_MONTH)
+    val firstWeekday = Calendar.getInstance().apply {
+        set(Calendar.YEAR, monthYear)
+        set(Calendar.MONTH, month - 1)
+        set(Calendar.DAY_OF_MONTH, 1)
+    }.get(Calendar.DAY_OF_WEEK) - 1
+    val markedDays = mutableSetOf<Int>()
+    for (event in events) {
+        val whenMs = if (event.scheduledMs > 0) event.scheduledMs else event.firedMs
+        if (whenMs <= 0) continue
+        val cal = Calendar.getInstance().apply { timeInMillis = whenMs }
+        if (cal.get(Calendar.YEAR) == monthYear &&
+            cal.get(Calendar.MONTH) + 1 == month
+        ) {
+            markedDays.add(cal.get(Calendar.DAY_OF_MONTH))
         }
-        if (hasShift) shiftDays++
     }
+    val weeklyMasks = mutableListOf<Int>()
+    for (alarm in host.alarms()) {
+        if (alarm.kind == RustCore.KIND_ONCE) {
+            if (alarm.year == monthYear && alarm.month == month &&
+                (alarm.enabled || alarm.day <= todayDay)
+            ) {
+                markedDays.add(alarm.day)
+            }
+        } else if (alarm.enabled) {
+            weeklyMasks.add(alarm.mask)
+        }
+    }
+    val shiftDays = countMonthShiftDays(
+        daysInMonth, markedDays, weeklyMasks, firstWeekday
+    )
     root.addView(
         Sheets.sectionTitle(
             context, pal, "RESUMO DE ${MONTHS[month - 1].uppercase()}"
         )
     )
     val summaryRow = context.hbox()
+    summaryRow.minimumHeight = context.dp(92)
     summaryRow.addView(
         numberCard(shiftDays, "plantões", pal.green),
-        LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f)
             .apply { rightMargin = context.dp(7) }
     )
     summaryRow.addView(
         numberCard(daysInMonth - shiftDays, "folgas", pal.muted),
-        LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f)
             .apply { leftMargin = context.dp(7) }
     )
-    root.addView(summaryRow)
+    root.addView(
+        summaryRow,
+        LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, 0, 1.35f
+        )
+    )
 
     return scroll
 }
@@ -383,7 +422,7 @@ fun buildSettingsScreen(context: Context, host: ScreenHost): View {
         Sheets.settingRow(
             context, pal, "info", "Alarme",
             "Sem anúncios, sem conta, tudo neste aparelho",
-            Sheets.valueChevron(context, pal, "versão 1.3")
+            Sheets.valueChevron(context, pal, "versão 1.4")
         ) { }
     )
     aboutCard.addView(Sheets.divider(context, pal))
@@ -413,6 +452,7 @@ private fun segmentedRow(
             option, 15f, pal.muted, medium = true, gravity = Gravity.CENTER
         ).apply {
             setPadding(0, context.dp(10), 0, context.dp(10))
+            minHeight = context.dp(48)
             isClickable = true
             setOnClickListener {
                 buttons.forEachIndexed { i, b ->

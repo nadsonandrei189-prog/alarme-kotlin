@@ -606,23 +606,29 @@ class SwitchView(context: Context, private val pal: Pal, initial: Boolean) : Vie
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        setMeasuredDimension(context.dp(52), context.dp(32))
+        // alvo de toque mínimo de 48dp de altura; o trilho desenhado
+        // continua com 32dp, centrado (ver onDraw)
+        val w = maxOf(context.dp(52), MeasureSpec.getSize(widthMeasureSpec))
+        val h = maxOf(context.dp(48), MeasureSpec.getSize(heightMeasureSpec))
+        setMeasuredDimension(w, h)
     }
 
     override fun onDraw(canvas: Canvas) {
         val w = width.toFloat()
-        val h = height.toFloat()
+        val trackH = minOf(height.toFloat(), context.dpF(32f))
+        val top = (height - trackH) / 2f
+        val h = trackH
         val r = h / 2f
         // trilho: mistura de cores conforme posição
         val offColor = if (pal.dark) 0xFF333B46.toInt() else 0xFFD8DCD6.toInt()
         paint.color = blend(offColor, pal.green, pos)
-        canvas.drawRoundRect(RectF(0f, 0f, w, h), r, r, paint)
+        canvas.drawRoundRect(RectF(0f, top, w, top + h), r, r, paint)
         // botão
         val knobR = r - context.dpF(3f)
         val cx = r + (w - 2 * r) * pos
         paint.color = 0xFFFFFFFF.toInt()
         paint.setShadowLayer(context.dpF(2f), 0f, context.dpF(1f), 0x44000000)
-        canvas.drawCircle(cx, r, knobR, paint)
+        canvas.drawCircle(cx, top + r, knobR, paint)
         paint.clearShadowLayer()
     }
 

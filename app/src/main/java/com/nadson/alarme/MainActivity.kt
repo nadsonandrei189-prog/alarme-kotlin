@@ -164,7 +164,7 @@ class MainActivity : Activity(), ScreenHost {
                 rightMargin = dp(18)
                 // base acima da pílula de abas; o inset real da barra de
                 // navegação é somado no listener abaixo (botões ou gestos)
-                bottomMargin = dp(92)
+                bottomMargin = dp(88)
             }
         )
 
@@ -188,7 +188,7 @@ class MainActivity : Activity(), ScreenHost {
             // margem automática: o + acompanha a altura real da barra de
             // navegação, sem assumir botões nem gestos
             (fab.layoutParams as FrameLayout.LayoutParams).bottomMargin =
-                bottom + dp(92)
+                bottom + dp(88)
             fab.requestLayout()
             insets
         }
